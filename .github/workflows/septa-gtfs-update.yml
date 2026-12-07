@@ -3,16 +3,17 @@ name: SEPTA GTFS update
 # Checks septadev/GTFS for a schedule release newer than the one the SEPTA datasets use (GTFS_TAG in
 # pipelines/septa_accelerate_stations/build.py). When there is one, it moves the scripts to it, reruns
 # every build that reads GTFS (pipelines/septa_gtfs_update/rebuild.sh), and opens a pull request with
-# the changed files for a person to review. Every run also refreshes the list of SEPTA's releases with
-# GitHub's size and SHA-256 for each zip (datasets/septa-region/septa-gtfs-releases/), so a new,
+# the changed files for a person to review. It also adds the new schedule version to the schedule
+# history (datasets/septa-region/septa-schedule-history/). Every run also refreshes the list of SEPTA's
+# releases with GitHub's size and SHA-256 for each zip (datasets/septa-region/septa-gtfs-releases/), so a new,
 # re-uploaded or deleted release shows up in a pull request too. It never pushes to main. The GTFS
 # feeds and the other downloads stay on the runner and are not committed.
 #
 # Runs:
 #   - every day (cheap when nothing is new: a few API calls, then it stops);
 #   - by hand from the Actions tab, optionally for a given tag, or as a dry run that only builds;
-#   - on pull requests that change the update scripts or this file, as a dry run, so a reviewer
-#     can see the result before merging.
+#   - on pull requests that change the update scripts, the schedule history script or this file, as a
+#     dry run that always runs the schedule history step, so a reviewer can see the result before merging.
 # The patch, diffstat and build log of every run are kept as the "gtfs-update" artifact.
 on:
   schedule:
@@ -30,6 +31,7 @@ on:
   pull_request:
     paths:
       - "pipelines/septa_gtfs_update/**"
+      - "pipelines/septa_schedule_history/**"
       - ".github/workflows/septa-gtfs-update.yml"
 
 # Read-only by default. Only the pull-request job below gets more, and only what it needs.
@@ -90,7 +92,7 @@ jobs:
           echo "Pinned: $pinned. Newest: $tag. Release list changed: $manifest_changed." | tee -a "$GITHUB_STEP_SUMMARY"
           echo "tag=$target" >> "$GITHUB_OUTPUT"
           echo "bump=$bump" >> "$GITHUB_OUTPUT"
-          if [[ "$bump" == false && "$manifest_changed" == false ]]; then
+          if [[ "$bump" == false && "$manifest_changed" == false && "$EVENT" != "pull_request" ]]; then
             echo "Nothing new." | tee -a "$GITHUB_STEP_SUMMARY"
             echo "proceed=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
@@ -123,6 +125,19 @@ jobs:
           out="$RUNNER_TEMP/gtfs-update"
           python pipelines/septa_gtfs_update/update.py apply "$TAG" "$RUNNER_TEMP/cache" | tee "$out/summary.json"
           bash pipelines/septa_gtfs_update/rebuild.sh "$RUNNER_TEMP/cache" 2>&1 | tee "$out/build.log"
+
+      - name: Add new schedule versions to the schedule history
+        if: steps.check.outputs.proceed == 'true'
+        # Standard library only. Builds versions in the release list that the history does not have yet,
+        # and redoes the newest one it has (its measured days can move once a newer version starts).
+        # Downloads only the zips it needs (the new release's is already in the cache).
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/gtfs-update"
+          python pipelines/septa_schedule_history/build.py "$RUNNER_TEMP/cache" \
+            > "$out/history.md" 2> "$out/history.log" || { cat "$out/history.log"; exit 1; }
+          cat "$out/history.log" "$out/history.md"
+          { echo '### Schedule history'; sed 's/^/- /' "$out/history.md"; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Make the patch
         if: steps.check.outputs.proceed == 'true'
@@ -216,6 +231,9 @@ jobs:
           - **Measured days** for bus frequency: $(s new_days) (were $(s old_days)). Picked by the rule in \`pipelines/septa_gtfs_update/update.py\`: the first week from the start date in which no day has a service removal in the feed.
           - **Builds** ran on GitHub Actions: [run log]($RUN_URL). The patch and build log are in the run's \`gtfs-update\` artifact.
 
+          ### Schedule history (\`datasets/septa-region/septa-schedule-history/\`)
+          $(sed 's/^/- /' "$in/history.md")
+
           ### Release list (\`datasets/septa-region/septa-gtfs-releases/\`)
           $(cat "$in/manifest-changes.md")
 
@@ -231,14 +249,18 @@ jobs:
           - [ ] The ACC-011 and ACC-028 notes in \`septa_accelerate_stations/build_plan_projects.py\` were checked against an earlier release and still name it. Recheck those routes and update the notes.
           - [ ] Changes not caused by the schedule (the builds also refetch district maps and read other datasets in this repo) are expected.
           - [ ] Update the "built" date in the bus routes README.
+          - [ ] The schedule history rows for the new version look ordinary next to the previous one in \`septa-schedule-network-history.csv\` (route and trip counts, \`measured_rule\`, dates). A version in force under a week has blank days; a sudden drop can be a partial feed (see the dataset README).
 
           Opened automatically by \`.github/workflows/septa-gtfs-update.yml\`. Push fixes to this branch as needed; the workflow will not overwrite commits made by people.
           EOF
           else
             cat > "$body" <<EOF
-          SEPTA's list of GTFS releases changed, but there is no release newer than the one the datasets use (\`$TAG\`), so nothing was rebuilt. This updates \`datasets/septa-region/septa-gtfs-releases/septa-gtfs-releases.csv\`:
+          SEPTA's list of GTFS releases changed, but there is no release newer than the one the datasets use (\`$TAG\`), so the bus routes and Accelerate datasets were not rebuilt. This updates \`datasets/septa-region/septa-gtfs-releases/septa-gtfs-releases.csv\`:
 
           $(cat "$in/manifest-changes.md")
+
+          Schedule history (\`datasets/septa-region/septa-schedule-history/\`), brought in line with the new list:
+          $(sed 's/^/- /' "$in/history.md")
 
           A **re-uploaded** or **removed** release matters if any dataset or analysis in this repo cites it: its numbers were built from a file SEPTA has since replaced or withdrawn. Check those before merging. Run: [log]($RUN_URL).
 

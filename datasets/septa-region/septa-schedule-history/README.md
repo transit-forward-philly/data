@@ -6,13 +6,13 @@
 
 - **Original source:** SEPTA GTFS releases, [septadev/GTFS](https://github.com/septadev/GTFS/releases): the bus feed (`google_bus.zip`: bus, trackless trolley, trolley and Metro) and the rail feed (`google_rail.zip`: Regional Rail). Which releases exist, and the size and SHA-256 of each zip, come from [SEPTA GTFS releases](../septa-gtfs-releases/). The feeds themselves (about 20 MB each, 4.5 GB for this period) are not stored in this repo.
 - **Frequent network:** SEPTA colors its weekday frequent routes red in GTFS (`route_color` EF3340), starting with the 2026 bus network redesign. See [SEPTA bus routes](../septa-bus-routes/) for SEPTA's definition.
-- **Pulled on:** 2026-12-05 (versions from `v201901110` to `v202611220`) and 2026-12-06 (versions from `v20150720` to `v201812161`)
+- **Pulled on:** 2026-12-05 (versions from `v201901110` to `v202611220`) and 2026-12-06 (versions from `v20150720` to `v201812161`). Later versions are added by the daily [SEPTA GTFS update](../../../pipelines/septa_gtfs_update/) workflow, through a reviewed pull request, so the commit history gives the date each was added.
 - **Geography:** SEPTA's bus, trackless trolley, trolley, Metro and Regional Rail routes
 - **Time period covered:** schedules starting 2015-07-20 (SEPTA's first release on GitHub) through the version starting 2026-11-22
 
 ## Processing
 
-Script: [`pipelines/septa_schedule_history/build.py`](../../../pipelines/septa_schedule_history/build.py) (standard library only).
+Script: [`pipelines/septa_schedule_history/build.py`](../../../pipelines/septa_schedule_history/build.py) (standard library only). It builds only versions not yet in the files, plus the newest one already there, whose window ends when a newer version starts; `--all` rebuilds everything. A zip SEPTA replaces under a tag already built is not picked up unless that tag is the newest; rebuild with `--all` to catch one.
 
 - **Versions.** SEPTA often reissues a schedule under a new tag with the same start date (`v202611220`, then perhaps `v202611221`). For each start date, the last reissue published is used, so each version here is the schedule SEPTA last published for that date. A version is in force from its start date to the day before the next one starts (`days_in_force`).
 - **Measured days.** Each version is measured on one Wednesday, Saturday and Sunday inside its own window, chosen so holidays and one-off changes are avoided where possible:
