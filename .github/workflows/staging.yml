@@ -1,0 +1,56 @@
+name: Sync staging
+
+# When site/ changes on main, copy it to the staging repo so the committee can
+# preview it at https://transit-forward-philly.github.io/data-staging/ before
+# the production deploy (pages.yml) is approved.
+#
+# One-time setup, done by an org owner:
+#   1. Create the repo transit-forward-philly/data-staging (public).
+#   2. In it: Settings -> Pages -> Source: Deploy from a branch -> main, / (root).
+#   3. Create a fine-grained token with Contents: read/write on data-staging only,
+#      and save it in THIS repo as the secret STAGING_DEPLOY_TOKEN.
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/staging.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: transit-forward-philly/data-staging
+          token: ${{ secrets.STAGING_DEPLOY_TOKEN }}
+          path: staging
+
+      - name: Copy site/ into the staging checkout
+        run: |
+          rsync -a --delete --exclude '.git' site/ staging/
+          touch staging/.nojekyll
+          printf 'User-agent: *\nDisallow: /\n' > staging/robots.txt
+          # Keep staging out of search results and mark every page as staging.
+          find staging -name '*.html' -exec sed -i \
+            -e 's#<head>#<head>\n<meta name="robots" content="noindex, nofollow">#I' \
+            -e 's#<body\([^>]*\)>#<body\1><div style="background:\#fff3bf;color:\#1a1815;font:600 13px system-ui,sans-serif;padding:6px 12px;text-align:center">Staging preview. Not live yet.</div>#I' {} +
+
+      - name: Commit and push
+        working-directory: staging
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Sync from data@${GITHUB_SHA::7}"
+          git push

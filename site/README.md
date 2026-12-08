@@ -20,10 +20,12 @@ Everything in this folder is served as-is. A workflow (`.github/workflows/pages.
 
 ## Previewing a change
 
-Staging runs on Netlify and is built from this same folder. Every pull request gets its own preview link, posted on the PR by Netlify. Open it to check the change before it goes live. Preview links are unlisted but not password protected, so only put public material in this repo.
+When a change under `site/` merges to `main`, a workflow (`.github/workflows/staging.yml`) copies it to the staging site at <https://transit-forward-philly.github.io/data-staging/>. Committee members can check it there before it goes live. Staging pages carry a "Staging preview" banner and are marked noindex, but they are not password protected, so only put public material in this repo.
 
-Going live is a separate step: after a change merges to `main`, the Pages deploy waits for a reviewer to approve it.
+Going live is a separate step: the production deploy (`pages.yml`) waits for a reviewer to approve it.
 
 ## One-time setup
 
 An organization owner has to turn this on once: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+Staging needs its own one-time setup, described at the top of `.github/workflows/staging.yml`: a `data-staging` repo with Pages turned on, and a token saved as the `STAGING_DEPLOY_TOKEN` secret.
