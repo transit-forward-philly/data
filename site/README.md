@@ -18,6 +18,12 @@ Everything in this folder is served as-is. A workflow (`.github/workflows/pages.
 3. Add the tool to `index.html` in this folder so it shows up on the landing page.
 4. Only publish what is already public. Nothing in this repo or on this site is private.
 
+## Previewing a change
+
+Staging runs on Netlify and is built from this same folder. Every pull request gets its own preview link, posted on the PR by Netlify. Open it to check the change before it goes live. Preview links are unlisted but not password protected, so only put public material in this repo.
+
+Going live is a separate step: after a change merges to `main`, the Pages deploy waits for a reviewer to approve it.
+
 ## One-time setup
 
 An organization owner has to turn this on once: **Settings → Pages → Build and deployment → Source: GitHub Actions**.

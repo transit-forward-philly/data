@@ -1,0 +1,12 @@
+# Staging previews only. Production is GitHub Pages (see .github/workflows/pages.yml).
+# Connect this repo to a Netlify site and it will build previews from site/.
+
+[build]
+  publish = "site"
+
+# Keep staging and preview copies out of search results so they don't compete
+# with the official pages.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
