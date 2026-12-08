@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Key Advantage Calculator — Transit Forward Philly</title>
+<title>Key Advantage Calculator | Transit Forward Philly</title>
 <meta name="description" content="Model what it would cost to cover a small employer's workers on SEPTA Key Advantage, and who pays: the employer, the City, or the State. Built from public data by Transit Forward Philly.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -116,7 +116,8 @@ tbody tr.total { background: var(--accent-light); font-weight: 600; }
     </div>
   </div>
 
-  <div class="result-grid" id="tiles" aria-live="polite"></div>
+  <div class="result-grid" id="tiles"></div>
+  <div class="sr" id="sr-total" role="status" aria-live="polite"></div>
 
   <p class="section-label">Who pays</p>
   <div class="stack" id="stack" role="group" aria-label="Who pays"></div>
@@ -141,7 +142,7 @@ tbody tr.total { background: var(--accent-light); font-weight: 600; }
       <div class="desc">For scale: SEPTA's September 2026 list has 42 employer partners with fewer than 50 Key Advantage members. Together they enroll 741 workers.</div>
     </div>
   </div>
-  <div class="result-grid" id="scale-tiles" aria-live="polite"></div>
+  <div class="result-grid" id="scale-tiles"></div>
 </div>
 
 <div class="section">
@@ -182,7 +183,7 @@ tbody tr.total { background: var(--accent-light); font-weight: 600; }
   var clamp = function (v, lo, hi) { return Math.min(hi, Math.max(lo, v)); };
   var usd = function (n) { var r = Math.round(n); if (r === 0) r = 0; return '$' + r.toLocaleString('en-US'); };
   var usd2 = function (n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-  var S = { workers: 10, rate: DEFAULT_RATE, city: 50, st: 0, employers: 42 };
+  var S = { workers: 10, rate: DEFAULT_RATE, city: 33, st: 33, employers: 42 };
 
   var WORKER_CHIPS = [[6, 'Minimum: 6'], [10, 'Avg. of 1–19 cohort: 10'], [33, 'Avg. of 20–49 cohort: 33'], [114, 'Avg. of 50–249 cohort: 114']];
   var EMPLOYER_CHIPS = [[42, '42 · small partners today'], [100, '100'], [250, '250'], [500, '500']];
@@ -276,8 +277,11 @@ tbody tr.total { background: var(--accent-light); font-weight: 600; }
     $('legend').innerHTML = parts.map(function (p) {
       return '<span><i class="sw ' + p.cls + '"></i>' + p.name + ' · ' + usd(p.amt) + ' a year</span>';
     }).join('');
-    $('who-body').innerHTML = parts.map(function (p) {
-      return '<tr><td>' + p.name + '</td><td>' + p.pct + '%</td><td>' + usd(p.amt) + '</td><td>' + usd2(perWorkerMonth * p.pct / 100) + '</td></tr>';
+    var r2 = function (x) { return Math.round(x * 100) / 100; };
+    var cityPW = r2(perWorkerMonth * S.city / 100), stPW = r2(perWorkerMonth * S.st / 100);
+    var pw = [r2(perWorkerMonth - cityPW - stPW), cityPW, stPW]; /* employer is the remainder so the column sums to the rate */
+    $('who-body').innerHTML = parts.map(function (p, i) {
+      return '<tr><td>' + p.name + '</td><td>' + p.pct + '%</td><td>' + usd(p.amt) + '</td><td>' + usd2(pw[i]) + '</td></tr>';
     }).join('') + '<tr class="total"><td>Total</td><td>100%</td><td>' + usd(total) + '</td><td>' + usd2(perWorkerMonth) + '</td></tr>';
 
     var n = S.employers, publicAmt = cityAmt + stAmt;
@@ -287,6 +291,7 @@ tbody tr.total { background: var(--accent-light); font-weight: 600; }
       tile('Public cost per year', usd(n * publicAmt), 'City + State') +
       tile('Employers pay', usd(n * empAmt), 'per year, combined');
 
+    $('sr-total').textContent = 'Total ' + usd(total) + ' per year. Employer ' + usd(empAmt) + ', City ' + usd(cityAmt) + ', State ' + usd(stAmt) + '.';
     fitLabels(); save();
   }
 
