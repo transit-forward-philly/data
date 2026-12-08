@@ -27,15 +27,30 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Check the staging token exists
+        id: token
+        env:
+          TOKEN: ${{ secrets.STAGING_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::STAGING_DEPLOY_TOKEN is not set, so the staging sync was skipped. See the setup steps at the top of this file."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/checkout@v4
+        if: steps.token.outputs.ok == 'true'
+
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.ok == 'true'
         with:
           repository: transit-forward-philly/data-staging
           token: ${{ secrets.STAGING_DEPLOY_TOKEN }}
           path: staging
 
       - name: Copy site/ into the staging checkout
+        if: steps.token.outputs.ok == 'true'
         run: |
           rsync -a --delete --exclude '.git' site/ staging/
           touch staging/.nojekyll
@@ -46,6 +61,7 @@ jobs:
             -e 's#<body\([^>]*\)>#<body\1><div style="background:\#fff3bf;color:\#1a1815;font:600 13px system-ui,sans-serif;padding:6px 12px;text-align:center">Staging preview. Not live yet.</div>#I' {} +
 
       - name: Commit and push
+        if: steps.token.outputs.ok == 'true'
         working-directory: staging
         run: |
           git config user.name "github-actions[bot]"
