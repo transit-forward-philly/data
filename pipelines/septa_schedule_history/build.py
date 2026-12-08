@@ -100,6 +100,7 @@ def versions(since):
 
 
 def zip_path(zip_dir, tag, asset, size):
+    Path(zip_dir).mkdir(parents=True, exist_ok=True)
     p = Path(zip_dir) / f"septa_gtfs_{tag}.zip"
     if not p.exists() or p.stat().st_size != size:
         tmp = p.with_suffix(".part")
@@ -332,6 +333,12 @@ def main():
     write(route_path, [r for t in order for r in by_tag.get(t, [])], ROUTE_COLS)
     write(net_path, [nets[t] for t in order if t in nets], NET_COLS)
     print(f"wrote {sum(len(by_tag.get(t, [])) for t in order)} route rows and {len(nets)} versions to {out}", file=sys.stderr)
+    # One line each, for the pull request text of .github/workflows/septa-gtfs-update.yml.
+    names = lambda ts: ", ".join(f"`{t}`" for t in order if t in ts) or "none"
+    dropped = sorted(have - wanted)
+    print(f"Added: {names(redo - have)}")
+    print(f"Rebuilt: {names(redo & have)}")
+    print(f"Dropped: {', '.join(f'`{t}`' for t in dropped) or 'none'}")
 
 
 if __name__ == "__main__":
