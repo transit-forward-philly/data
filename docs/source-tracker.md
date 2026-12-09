@@ -4,6 +4,8 @@ What data we have and what we still want, grouped by topic. The [`datasets/`](..
 
 Use it to find something to work on, to see whether a source is already in the repo, or to point us at a source we're missing.
 
+Our two tracks of work line up with these topics. **Capital project tracking** is [Capital projects](#capital-projects), with [Funding](#funding) and [Politicians and districts](#politicians-and-districts) for the money and the officials. **Rider experience and service quality** is [Rider experience](#rider-experience), with [Accessibility](#accessibility) and [Ridership and access](#ridership-and-access) for context. See [the README](../README.md#what-were-working-toward) for the reasoning.
+
 ## How to use it
 
 - **Pick a gap.** Say so in an [issue](../../../issues) so we don't duplicate work. If you aren't sure where to start, ask there.

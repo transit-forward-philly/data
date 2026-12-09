@@ -16,6 +16,15 @@ Everything here is free to use. We hope it's useful to researchers, reporters, s
 
 This repo is just getting started, so some folders are still empty.
 
+## What we're working toward
+
+This repo supports Transit Forward Philly's advocacy campaigns, so the data work here is chosen to serve them. Priorities are still being settled, but the current direction is two tracks:
+
+1. **Capital project tracking:** following SEPTA's capital projects, including the Accelerate plan, from plan to funding, and showing which districts and officials each one falls under.
+2. **Rider experience and service quality:** measuring what riders actually get, such as bus reliability, delay, missed trips and the effects of the bus network redesign, by district.
+
+These feed the committee's campaign priorities: state transit funding, SEPTA Accelerate tracking, City Council district profiles for the 2027 races, and the Transit Access Fund (zero fare and Key Advantage). The [source tracker](docs/source-tracker.md) shows what data exists for each and what's still missing. If you use an AI tool with this repo, it reads [`CLAUDE.md`](CLAUDE.md) for the same context.
+
 ## Using the data
 
 - Each dataset has its own README covering what it is, where it came from, when it was pulled, and what each column means.
