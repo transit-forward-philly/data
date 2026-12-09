@@ -28,6 +28,7 @@ Topics: [Funding](#funding) · [Capital projects](#capital-projects) · [Accessi
 | [Accelerate cost figures](../datasets/septa-region/septa-accelerate-station-service/) | Public dollar figures for plan components, each with its source. Not split by district | In repo |
 | Federal totals for SEPTA from the National Transit Database | Operating expenses and fare revenue, as context for our cost figures | Wanted |
 | Other fare programs | The calculators cover the student pass and Key Advantage only | Wanted |
+| Reliability and trip cancellation data for a vehicle procurement case | Shows where service gaps trace back to vehicles, to argue for funding them. Needs cancellation data, which the delay data does not include | Needs a source |
 
 ## Capital projects
 
@@ -62,6 +63,8 @@ Topics: [Funding](#funding) · [Capital projects](#capital-projects) · [Accessi
 | SEPTA's route performance evaluation | The route measures SEPTA reports itself, so we can track the same ones | Wanted |
 | SEPTA's quarterly crime reports | Safety is part of rider experience. Read next to ridership, not as raw counts | Wanted |
 | Rider stories, with consent | Puts experience next to the numbers | Wanted |
+| Transit Almanac, Philadelphia section | Speed-related data for the city's routes | Wanted |
+| A trip planner that compares trips before and after the redesign | Compares current and future trips on distance, wait time and how likely a transfer is. This is a tool to build, not a dataset | Wanted |
 
 ## Ridership and access
 
@@ -71,6 +74,7 @@ Topics: [Funding](#funding) · [Capital projects](#capital-projects) · [Accessi
 | Household travel survey results by area | Area-level travel patterns; note the survey year wherever it is used | Wanted |
 | Jobs reachable by transit | A measure of benefit beyond who lives near a station | Wanted |
 | How other groups tie routes to legislators | A method for routes that cross many districts | Wanted |
+| Seasonal boardings before and after the bus network redesign | Compares ridership and service changes across the rollout. Open question: whether SEPTA's public boarding data is detailed enough to show effects of specific changes | Needs a source |
 
 ## Politicians and districts
 
