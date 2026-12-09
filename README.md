@@ -11,7 +11,7 @@ Everything here is free to use. We hope it's useful to researchers, reporters, s
 | [`datasets/`](datasets/) | Cleaned, documented datasets you can download (CSV, GeoJSON, and [gitsheets](docs/gitsheets.md) records), grouped by geography |
 | [`pipelines/`](pipelines/) | Scripts that pull public data from its source so datasets can be refreshed |
 | [`analyses/`](analyses/) | Research projects, one folder each, with methods and outputs |
-| [`docs/`](docs/) | Templates and guides for contributors |
+| [`docs/`](docs/) | Templates and guides for contributors, and the [source tracker](docs/source-tracker.md): what data we have and what we still want, by topic |
 | [`site/`](site/) | Interactive tools, published at [transit-forward-philly.github.io/data](https://transit-forward-philly.github.io/data/) |
 
 This repo is just getting started, so some folders are still empty.

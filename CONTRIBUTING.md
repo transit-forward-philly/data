@@ -8,7 +8,7 @@ Thanks for helping out. There are a few ways to get involved, and you don't need
 - **Pipelines:** write or maintain scripts that pull and refresh public data.
 - **Analysis and reporting:** turn data into findings, charts, and short write-ups.
 
-Open tasks and data requests live in [Issues](../../issues). Pick one up, or open a new one.
+Open tasks and data requests live in [Issues](../../issues). Pick one up, or open a new one. The [source tracker](docs/source-tracker.md) shows what data we already have and what's still missing, by topic.
 
 ## The one standard: sourcing
 

@@ -1,6 +1,6 @@
 # Datasets
 
-Cleaned, documented datasets. Each dataset gets its own folder with its data files and a README based on [the template](../docs/dataset-template.md). Folders are grouped by geography. Small, human-reviewed record sets are stored as [gitsheets](../docs/gitsheets.md); large tables and map layers stay as CSV or GeoJSON.
+Cleaned, documented datasets. Each dataset gets its own folder with its data files and a README based on [the template](../docs/dataset-template.md). Folders are grouped by geography. Small, human-reviewed record sets are stored as [gitsheets](../docs/gitsheets.md); large tables and map layers stay as CSV or GeoJSON. To see the same data grouped by topic, and what is still missing, see the [source tracker](../docs/source-tracker.md).
 
 ## SEPTA region
 
