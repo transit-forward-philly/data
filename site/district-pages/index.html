@@ -137,13 +137,16 @@ function countiesOf(k, d) {
 }
 // Who holds the seat now. PA terms start December 1, so 2026 winners are seated.
 // A seat whose 2026 result isn't in the data gets no name rather than a possibly wrong one.
+// The 2026 results give some names in plain lowercase ("Mcclay") and some middle initials without a period
+// ("Madelyn G Alvarino"). Tidy both here so a re-export of data.js keeps the fix.
+const tidyName = n => n.replace(/\bMc([a-z])/g, (_, c) => "Mc" + c.toUpperCase()).replace(/ ([A-Z])(?= )/g, " $1.");
 function seatHolder(k, d) {
   if (k === "council") return COUNCILMEM[d] ? `Councilmember ${COUNCILMEM[d]}` : "";
   const m = (MEM[k] || {})[d]; if (!m || !m.n) return "";
   const t = k === "house" ? "Rep." : "Sen.";
   if (m.up && !m.w) return "Member: see palegis.us";
-  if (m.up && !m.same) return `${t} ${m.w} (${m.wp})`;
-  return `${t} ${m.n} (${m.p})`;
+  if (m.up && !m.same) return `${t} ${tidyName(m.w)} (${m.wp})`;
+  return `${t} ${tidyName(m.n)} (${m.p})`;
 }
 // The Broad Street Line railcar project is line-wide, so it has no district; read its cost from the data.
 const BSL = P.find(p => /^Broad St\. Line \[B\] Railcar/.test(p.name));
