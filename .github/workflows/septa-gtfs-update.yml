@@ -11,7 +11,8 @@ name: SEPTA GTFS update
 #
 # Runs:
 #   - every day (cheap when nothing is new: a few API calls, then it stops);
-#   - by hand from the Actions tab, optionally for a given tag, or as a dry run that only builds;
+#   - by hand from the Actions tab, optionally for a given tag, or as a dry run (untick "open_pr") that
+#     always builds, even when nothing is new, and opens no pull request;
 #   - on pull requests that change the update scripts, the schedule history script or this file, as a
 #     dry run that always runs the schedule history step, so a reviewer can see the result before merging.
 # The patch, diffstat and build log of every run are kept as the "gtfs-update" artifact.
@@ -75,6 +76,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }} # read-only; raises the API rate limit for the releases list
           INPUT_TAG: ${{ inputs.tag }}
           EVENT: ${{ github.event_name }}
+          OPEN_PR: ${{ inputs.open_pr }}
           REPO: ${{ github.repository }}
           MANIFEST: datasets/septa-region/septa-gtfs-releases/septa-gtfs-releases.csv
         run: |
@@ -92,7 +94,11 @@ jobs:
           echo "Pinned: $pinned. Newest: $tag. Release list changed: $manifest_changed." | tee -a "$GITHUB_STEP_SUMMARY"
           echo "tag=$target" >> "$GITHUB_OUTPUT"
           echo "bump=$bump" >> "$GITHUB_OUTPUT"
-          if [[ "$bump" == false && "$manifest_changed" == false && "$EVENT" != "pull_request" ]]; then
+          # A dry run (on a pull request, or by hand with "open_pr" unticked) goes on anyway, so it
+          # exercises the schedule history step.
+          dry=false
+          [[ "$EVENT" == "pull_request" || ( "$EVENT" == "workflow_dispatch" && "$OPEN_PR" == "false" ) ]] && dry=true
+          if [[ "$bump" == false && "$manifest_changed" == false && "$dry" == false ]]; then
             echo "Nothing new." | tee -a "$GITHUB_STEP_SUMMARY"
             echo "proceed=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
