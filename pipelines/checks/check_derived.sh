@@ -4,7 +4,7 @@
 #
 # Usage: bash pipelines/checks/check_derived.sh [--full] [CACHE_DIR]
 #   default  builds that read only committed files: the Accelerate cost sources and district summary,
-#            and the bus delay validation. About 5 seconds; needs duckdb.
+#            the bus delay validation, and the schedule history page's data (site/schedule-history/data.js). About 5 seconds; needs duckdb.
 #   --full   also the builds that download maps and GTFS (Regional Rail station districts, then every
 #            GTFS build through ../septa_gtfs_update/rebuild.sh). About 2 minutes; needs the packages in
 #            ../septa_gtfs_update/requirements.txt. Downloads go to CACHE_DIR, not the repo.
@@ -16,8 +16,9 @@ full=false
 if [[ "${1:-}" == "--full" ]]; then full=true; shift; fi
 cache="${1:-$(mktemp -d)}"
 cd "$repo"
-if [[ -n "$(git status --porcelain -- datasets)" ]]; then
-  echo "datasets/ has uncommitted changes; commit or stash them first so the comparison means something." >&2
+checked=(datasets site/schedule-history/data.js)
+if [[ -n "$(git status --porcelain -- "${checked[@]}")" ]]; then
+  echo "datasets/ or site/schedule-history/data.js has uncommitted changes; commit or stash them first so the comparison means something." >&2
   exit 2
 fi
 
@@ -28,16 +29,17 @@ if $full; then
 fi
 (cd pipelines/septa_accelerate_stations && "$py" build_cost_sources.py && "$py" build_district_summary.py)
 (cd pipelines/septa_vehicle_tracking && "$py" validate.py)
+"$py" pipelines/septa_schedule_history/site_data.py
 
-if git diff --quiet -- datasets; then
+if git diff --quiet -- "${checked[@]}"; then
   echo "Derived files match what is committed."
   exit 0
 fi
 echo
 echo "These derived files differ from what is committed:"
-git diff --stat -- datasets
+git diff --stat -- "${checked[@]}"
 echo
-git diff -- datasets | head -60
+git diff -- "${checked[@]}" | head -60
 cat <<MSG
 
 To fix: run   bash pipelines/checks/check_derived.sh$($full && echo " --full")   on a clean checkout of this

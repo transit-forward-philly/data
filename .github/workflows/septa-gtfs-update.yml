@@ -132,7 +132,7 @@ jobs:
           python pipelines/septa_gtfs_update/update.py apply "$TAG" "$RUNNER_TEMP/cache" | tee "$out/summary.json"
           bash pipelines/septa_gtfs_update/rebuild.sh "$RUNNER_TEMP/cache" 2>&1 | tee "$out/build.log"
 
-      - name: Add new schedule versions to the schedule history
+      - name: Add new schedule versions to the schedule history and its page
         if: steps.check.outputs.proceed == 'true'
         # Standard library only. Builds versions in the release list that the history does not have yet,
         # and redoes the newest one it has (its measured days can move once a newer version starts).
@@ -143,6 +143,7 @@ jobs:
           python pipelines/septa_schedule_history/build.py "$RUNNER_TEMP/cache" \
             > "$out/history.md" 2> "$out/history.log" || { cat "$out/history.log"; exit 1; }
           cat "$out/history.log" "$out/history.md"
+          python pipelines/septa_schedule_history/site_data.py   # the numbers behind site/schedule-history/
           { echo '### Schedule history'; sed 's/^/- /' "$out/history.md"; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Make the patch

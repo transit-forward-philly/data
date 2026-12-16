@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEPTA scheduled service since 2015 · Transit Forward Philly</title>
+<meta name="description" content="How much bus, Metro, trolley and Regional Rail service SEPTA scheduled on weekdays, in every schedule since July 2015. From SEPTA's public GTFS files.">
+<style>
+:root {
+  --bg: #f8f7f5; --surface: #ffffff; --border: #ddd8d0; --grid: #ece8e2;
+  --fg: #1a1815; --fg-muted: #6b6560; --accent: #2a78d6; --band: #d9d4cc;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141210; --surface: #1e1c18; --border: #3a3630; --grid: #2c2924;
+    --fg: #e8e4de; --fg-muted: #9a948c; --accent: #5a9de6; --band: #4a453e;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); margin: 0; padding: 32px 16px 48px; line-height: 1.5; }
+main { max-width: 880px; margin: 0 auto; }
+a { color: var(--accent); }
+h1 { font-size: 1.5rem; margin: 0 0 6px; }
+h2 { font-size: 1.05rem; margin: 0; }
+.lede { color: var(--fg-muted); margin: 0 0 8px; }
+.asof { color: var(--fg-muted); font-size: 0.85rem; margin: 0 0 20px; }
+.note { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; font-size: 0.9rem; margin-bottom: 20px; }
+.note ul { margin: 6px 0 0; padding-left: 20px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 16px 8px; margin-bottom: 16px; position: relative; }
+.card .sub { color: var(--fg-muted); font-size: 0.85rem; margin: 2px 0 8px; }
+.legend { display: flex; gap: 16px; font-size: 0.85rem; color: var(--fg-muted); margin-bottom: 4px; }
+.legend span::before { content: ""; display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; background: var(--k); }
+svg { display: block; width: 100%; overflow: visible; }
+svg:focus { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.axis text, .lbl { fill: var(--fg-muted); font-size: 11px; }
+.grid line { stroke: var(--grid); }
+.base { stroke: var(--border); }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.bandrect { fill: var(--surface); opacity: 0.6; }
+.bandedge { fill: var(--band); opacity: 0.35; }
+.marker { stroke: var(--fg-muted); stroke-dasharray: 3 3; }
+.cross { stroke: var(--fg-muted); }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,.12); min-width: 180px; display: none; z-index: 2; }
+.tip .hd { color: var(--fg-muted); margin-bottom: 4px; }
+.tip .row { display: flex; align-items: center; gap: 6px; }
+.tip .row i { width: 12px; height: 2px; background: var(--k); display: inline-block; }
+.tip .row b { font-variant-numeric: tabular-nums; }
+.tip .row span { color: var(--fg-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--fg-muted); font-weight: 600; vertical-align: bottom; }
+.tablewrap { overflow-x: auto; }
+details { margin: 8px 0 16px; }
+summary { cursor: pointer; color: var(--accent); }
+footer { margin-top: 28px; font-size: 0.85rem; color: var(--fg-muted); }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="../">← All tools</a></p>
+  <h1>SEPTA scheduled service since 2015</h1>
+  <p class="lede">How much service SEPTA scheduled on a weekday, in each of its schedules since July 2015. Every line steps when a new schedule takes effect. Hover or tab to a chart for the numbers.</p>
+  <p class="asof" id="asof"></p>
+
+  <div class="note">
+    <strong>These are schedules, not service delivered.</strong> They count the trips SEPTA published, not the trips that ran.
+    <ul>
+      <li><strong>2020 (shaded):</strong> SEPTA's schedule files do not match the service run during the pandemic. Some spring files are partial, and from mid-May they show close to the full schedule while reduced service was run.</li>
+      <li><strong>Dashed line, August 2026:</strong> first schedule of the bus network redesign. Routes were renumbered and redrawn, so compare totals across it, not route by route.</li>
+      <li>Each schedule is measured on one Wednesday, Saturday and Sunday while it was in force, avoiding holidays where possible. School routes (400 to 499) are left out of the bus counts. Frequency is measured from 7 am to 7 pm.</li>
+    </ul>
+  </div>
+
+  <div id="charts"></div>
+
+  <h2>October weekday, each year</h2>
+  <p class="asof">The schedule in force on October 15 of each year, measured on the Wednesday shown. The same time of year, so seasonal changes don't get in the way.</p>
+  <div class="tablewrap"><table id="october"></table></div>
+  <p class="asof">* 2020: SEPTA's schedule files do not match the service run that year. See the note at the top.</p>
+
+  <details>
+    <summary>Every schedule as a table</summary>
+    <div class="tablewrap"><table id="all"></table></div>
+  </details>
+
+  <footer>
+    Source: SEPTA's public GTFS schedule files, <a href="https://github.com/septadev/GTFS/releases">septadev/GTFS</a>.
+    Data, method and caveats: <a href="https://github.com/transit-forward-philly/data/tree/main/datasets/septa-region/septa-schedule-history">SEPTA schedule history dataset</a>,
+    with a row for every route as well as these totals. Updated when SEPTA publishes a new schedule.
+  </footer>
+</main>
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.TFP_SCHEDULE_HISTORY;
+  var n = D.tag.length;
+  var BAND = ["2020-03-17", "2021-01-01"];       // 2020 schedules that do not match service run
+  var REDESIGN = "2026-08-23";                    // first schedule with the redesigned bus network
+  var fmt = function (v) { return v == null ? "–" : v.toLocaleString("en-US"); };
+  var day = function (s) { return Date.parse(s + "T00:00:00Z") / 86400000; };
+  var iso = function (d) { return new Date(d * 86400000).toISOString().slice(0, 10); };
+  var long = function (s) {
+    return new Date(s + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  };
+  var start = D.schedule_start.map(day);
+  var end = D.schedule_start.map(function (s, i) {
+    return D.next_schedule_start[i] ? day(D.next_schedule_start[i]) : day(s) + D.days_in_force[i];
+  });
+  var X0 = start[0], X1 = end[n - 1];
+
+  document.getElementById("asof").textContent =
+    n + " schedules, from " + long(D.schedule_start[0]) + " to the one starting " + long(D.as_of) + ".";
+
+  var CHARTS = [
+    { title: "Bus trips scheduled per day", sub: "Bus and trackless trolley routes, all trips that day, school routes left out",
+      series: [{ key: "bus_trips_wed", name: "Weekday", c: "--s1", date: "wed_date" },
+               { key: "bus_trips_sat", name: "Saturday", c: "--s2", date: "sat_date" },
+               { key: "bus_trips_sun", name: "Sunday", c: "--s3", date: "sun_date" }] },
+    { title: "Bus routes every 15 minutes or better, weekday", sub: "Average wait from 7 am to 7 pm, in the less frequent direction",
+      series: [{ key: "bus_routes_15min_wed", name: "Routes", c: "--s1", date: "wed_date" }] },
+    { title: "Metro and trolley trips scheduled, weekday", sub: "Market-Frankford and Broad Street lines (now L and B), the Norristown High Speed Line (now M) and the trolley routes",
+      series: [{ key: "metro_trolley_trips_wed", name: "Trips", c: "--s1", date: "wed_date" }] },
+    { title: "Regional Rail trips scheduled, weekday", sub: "All Regional Rail trips that day",
+      series: [{ key: "regional_rail_trips_wed", name: "Trips", c: "--s1", date: "wed_date" }], noRedesign: true }
+  ];
+
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function div(cls, parent, text) {
+    var e = document.createElement("div");
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  // The smallest round tick step (1, 2, 2.5 or 5 times a power of ten) with which six steps cover v.
+  function niceStep(v) {
+    var raw = v / 6, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+  }
+  // The version in force on day d.
+  function versionAt(d) {
+    var lo = 0, hi = n - 1;
+    while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (start[mid] <= d) lo = mid; else hi = mid - 1; }
+    return lo;
+  }
+
+  var root = document.getElementById("charts");
+  var built = CHARTS.map(function (cfg) {
+    var card = div("card", root);
+    var h = document.createElement("h2"); h.textContent = cfg.title; card.appendChild(h);
+    div("sub", card, cfg.sub);
+    if (cfg.series.length > 1) {
+      var lg = div("legend", card);
+      cfg.series.forEach(function (s) {
+        var sp = document.createElement("span"); sp.textContent = s.name;
+        sp.style.setProperty("--k", "var(" + s.c + ")"); lg.appendChild(sp);
+      });
+    }
+    var svg = el("svg", { tabindex: "0", role: "img", "aria-label": cfg.title + ". Use the left and right arrow keys to step through schedules." }, card);
+    var tip = div("tip", card);
+    return { cfg: cfg, card: card, svg: svg, tip: tip, sel: null };
+  });
+
+  function draw(b) {
+    var svg = b.svg, cfg = b.cfg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var W = svg.clientWidth || 600, H = 220, m = { t: 10, r: cfg.series.length > 1 ? 70 : 14, b: 24, l: 48 };
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("height", H);
+    var vmax = 0;
+    cfg.series.forEach(function (s) { D[s.key].forEach(function (v) { if (v != null && v > vmax) vmax = v; }); });
+    var step = niceStep(vmax * 1.05), ticks = Math.ceil(vmax * 1.05 / step), ymax = step * ticks;
+    var x = function (d) { return m.l + (d - X0) / (X1 - X0) * (W - m.l - m.r); };
+    var y = function (v) { return H - m.b - v / ymax * (H - m.t - m.b); };
+    b.x = x; b.m = m; b.W = W; b.H = H;
+
+    var g = el("g", { "class": "grid" }, svg), ax = el("g", { "class": "axis" }, svg);
+    for (var i = 0; i <= ticks; i++) {
+      var v = step * i;
+      if (i > 0) el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, g);
+      el("text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end" }, ax).textContent = fmt(Math.round(v));
+    }
+    el("line", { "class": "base", x1: m.l, x2: W - m.r, y1: y(0), y2: y(0) }, svg);
+    var everyOther = W < 520;
+    for (var yr = 2016; yr <= 2026; yr++) {
+      if (everyOther && yr % 2) continue;
+      var xd = x(day(yr + "-01-01"));
+      el("text", { x: xd, y: H - 6, "text-anchor": "middle" }, ax).textContent = yr;
+      el("line", { x1: xd, x2: xd, y1: y(0), y2: y(0) + 4, stroke: "var(--border)" }, ax);
+    }
+
+    // Lines: each schedule holds its value until the next starts; a blank value breaks the line.
+    cfg.series.forEach(function (s) {
+      var dpath = "", pen = false;
+      for (var i = 0; i < n; i++) {
+        var v = D[s.key][i];
+        if (v == null) { pen = false; continue; }
+        dpath += (pen ? "V" + y(v).toFixed(1) : "M" + x(start[i]).toFixed(1) + " " + y(v).toFixed(1)) + "H" + x(end[i]).toFixed(1);
+        pen = true;
+      }
+      el("path", { "class": "line", d: dpath, stroke: "var(" + s.c + ")" }, svg);
+      if (cfg.series.length > 1) {   // direct label at the line's end
+        var last = n - 1; while (last > 0 && D[s.key][last] == null) last--;
+        s._ly = y(D[s.key][last]);
+      }
+    });
+    if (cfg.series.length > 1) {
+      var labs = cfg.series.map(function (s) { return { s: s, y: s._ly }; }).sort(function (a, c) { return a.y - c.y; });
+      for (var j = 1; j < labs.length; j++) if (labs[j].y - labs[j - 1].y < 13) labs[j].y = labs[j - 1].y + 13;
+      labs.forEach(function (l) {
+        el("text", { "class": "lbl", x: W - m.r + 6, y: l.y + 4 }, svg).textContent = l.s.name;
+      });
+    }
+
+    // 2020 band: dims the lines under it, labeled.
+    var bx0 = x(day(BAND[0])), bx1 = x(day(BAND[1]));
+    el("rect", { "class": "bandrect", x: bx0, y: m.t, width: bx1 - bx0, height: y(0) - m.t }, svg);
+    el("rect", { "class": "bandedge", x: bx0, y: m.t, width: bx1 - bx0, height: y(0) - m.t }, svg);
+    el("text", { "class": "lbl", x: (bx0 + bx1) / 2, y: m.t + 11, "text-anchor": "middle" }, svg).textContent = "2020";
+    if (!cfg.noRedesign) {   // the bus network redesign renamed bus and trolley routes, not Regional Rail
+      var rx = x(day(REDESIGN));
+      el("line", { "class": "marker", x1: rx, x2: rx, y1: m.t, y2: y(0) }, svg);
+      el("text", { "class": "lbl", x: rx - 4, y: m.t + 11, "text-anchor": "end" }, svg).textContent = "Redesign";
+    }
+
+    b.cross = el("line", { "class": "cross", y1: m.t, y2: y(0), visibility: "hidden" }, svg);
+    b.y = y;
+    if (b.sel != null) show(b, b.sel, true);
+  }
+
+  function show(b, i, fromKey) {
+    b.sel = i;
+    var cx = b.x(Math.max(start[i], X0) + Math.min(end[i] - start[i], 3) / 2);
+    b.cross.setAttribute("x1", cx); b.cross.setAttribute("x2", cx); b.cross.setAttribute("visibility", "visible");
+    var tip = b.tip; tip.textContent = "";
+    var range = long(D.schedule_start[i]) + (D.next_schedule_start[i] ? " – " + long(iso(day(D.next_schedule_start[i]) - 1)) : " onward");
+    div("hd", tip, "Schedule " + D.tag[i] + ", " + range);
+    b.cfg.series.forEach(function (s) {
+      var row = div("row", tip);
+      var k = document.createElement("i"); k.style.setProperty("--k", "var(" + s.c + ")"); row.appendChild(k);
+      var bb = document.createElement("b"); bb.textContent = fmt(D[s.key][i]); row.appendChild(bb);
+      var sp = document.createElement("span");
+      sp.textContent = s.name + (D[s.date][i] ? " (" + long(D[s.date][i]) + ")" : " (no such day while in force)");
+      row.appendChild(sp);
+    });
+    tip.style.display = "block";
+    var left = cx + 12, tw = tip.offsetWidth, cw = b.card.clientWidth;
+    if (left + tw > cw - 8) left = cx - tw - 12;
+    tip.style.left = Math.max(8, left) + "px";
+    tip.style.top = (b.svg.getBoundingClientRect().top - b.card.getBoundingClientRect().top + 8) + "px";
+  }
+  function hide(b) { b.sel = null; b.tip.style.display = "none"; if (b.cross) b.cross.setAttribute("visibility", "hidden"); }
+
+  built.forEach(function (b) {
+    b.svg.addEventListener("pointermove", function (ev) {
+      var r = b.svg.getBoundingClientRect(), px = (ev.clientX - r.left) * (b.W / r.width);
+      if (px < b.m.l || px > b.W - b.m.r) { hide(b); return; }
+      var d = X0 + (px - b.m.l) / (b.W - b.m.l - b.m.r) * (X1 - X0);
+      show(b, versionAt(d));
+    });
+    b.svg.addEventListener("pointerleave", function () { hide(b); });
+    b.svg.addEventListener("focus", function () { show(b, b.sel == null ? n - 1 : b.sel, true); });
+    b.svg.addEventListener("blur", function () { hide(b); });
+    b.svg.addEventListener("keydown", function (ev) {
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      ev.preventDefault();
+      var i = b.sel == null ? n - 1 : b.sel;
+      show(b, Math.max(0, Math.min(n - 1, i + (ev.key === "ArrowLeft" ? -1 : 1))), true);
+    });
+  });
+  function drawAll() { built.forEach(draw); }
+  drawAll();
+  var t; window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(drawAll, 100); });
+
+  // Tables
+  function table(id, head, rows) {
+    var tb = document.getElementById(id), tr = document.createElement("tr");
+    head.forEach(function (h) { var th = document.createElement("th"); th.textContent = h; tr.appendChild(th); });
+    tb.appendChild(tr);
+    rows.forEach(function (r) {
+      var tr2 = document.createElement("tr");
+      r.forEach(function (c) { var td = document.createElement("td"); td.textContent = c; tr2.appendChild(td); });
+      tb.appendChild(tr2);
+    });
+  }
+  var oct = [];
+  var y0 = +D.schedule_start[0].slice(0, 4), y1 = +D.as_of.slice(0, 4);
+  for (var yr = y0; yr <= y1; yr++) {
+    var dd = day(yr + "-10-15");
+    if (dd < start[0] || dd >= end[n - 1]) continue;
+    var i = versionAt(dd);
+    oct.push([yr === 2020 ? "2020*" : String(yr), D.wed_date[i] ? long(D.wed_date[i]) : "–", fmt(D.bus_trips_wed[i]), fmt(D.bus_routes_15min_wed[i]),
+              fmt(D.metro_trolley_trips_wed[i]), fmt(D.regional_rail_trips_wed[i])]);
+  }
+  table("october", ["Year", "Wednesday measured", "Bus trips", "Bus routes every 15 min", "Metro and trolley trips", "Regional Rail trips"], oct);
+  var all = [];
+  for (var k = n - 1; k >= 0; k--) {
+    all.push([D.tag[k], D.schedule_start[k], String(D.days_in_force[k]), D.wed_date[k] || "–", fmt(D.bus_trips_wed[k]),
+              fmt(D.bus_trips_sat[k]), fmt(D.bus_trips_sun[k]), fmt(D.bus_routes_15min_wed[k]),
+              fmt(D.metro_trolley_trips_wed[k]), fmt(D.regional_rail_trips_wed[k])]);
+  }
+  table("all", ["Schedule", "Starts", "Days in force", "Wednesday measured", "Bus trips, weekday", "Saturday", "Sunday",
+                "Bus routes every 15 min", "Metro and trolley trips", "Regional Rail trips"], all);
+})();
+</script>
+</body>
+</html>
