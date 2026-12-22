@@ -10,7 +10,7 @@
 :root {
   --bg: #f8f7f5; --surface: #ffffff; --surface-alt: #f0eee9; --border: #ddd8d0;
   --fg: #1a1815; --fg-muted: #6b6560; --accent: #2a78d6; --accent-light: #e8f0fb;
-  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #8e6bd0;
   --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
   --sans: 'DM Sans', system-ui, -apple-system, sans-serif;
   font-variant-numeric: tabular-nums;
@@ -19,13 +19,13 @@
   :root:not([data-theme="light"]) {
     --bg: #141210; --surface: #1e1c18; --surface-alt: #262420; --border: #3a3630;
     --fg: #e8e4de; --fg-muted: #9a948c; --accent: #5a9de6; --accent-light: #1a2a3e;
-    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; color-scheme: dark;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #a68be0; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #141210; --surface: #1e1c18; --surface-alt: #262420; --border: #3a3630;
   --fg: #e8e4de; --fg-muted: #9a948c; --accent: #5a9de6; --accent-light: #1a2a3e;
-  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; color-scheme: dark;
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #a68be0; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--fg); font-family: var(--sans); margin: 0; padding: 24px 16px 48px; line-height: 1.5; }
@@ -61,13 +61,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 6px; cur
 .tile-sub { font-size: 0.75rem; color: var(--fg-muted); }
 .stack { display: flex; gap: 2px; height: 28px; margin: 4px 0 10px; }
 .part { height: 28px; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; min-width: 0; overflow: hidden; font-family: var(--mono); font-size: 0.75rem; font-weight: 600; }
-.part.s1 { background: var(--series-1); } .part.s2 { background: var(--series-2); } .part.s3 { background: var(--series-3); }
+.part.s1 { background: var(--series-1); } .part.s2 { background: var(--series-2); } .part.s3 { background: var(--series-3); } .part.s4 { background: var(--series-4); }
 .part:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .part.nolabel .plabel { visibility: hidden; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.8125rem; margin-bottom: 4px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-.sw.s1 { background: var(--series-1); } .sw.s2 { background: var(--series-2); } .sw.s3 { background: var(--series-3); }
+.sw.s1 { background: var(--series-1); } .sw.s2 { background: var(--series-2); } .sw.s3 { background: var(--series-3); } .sw.s4 { background: var(--series-4); }
 .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
 table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; min-width: 460px; }
 thead th { text-align: left; padding: 10px 12px; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-muted); background: var(--surface-alt); border-bottom: 1px solid var(--border); white-space: nowrap; }
@@ -103,7 +103,7 @@ tbody tr.total { background: var(--accent-light); font-weight: 600; }
     <div class="field">
       <div class="field-header"><label class="label" for="rate">Rate per worker per month</label><span class="value" id="rate-val"></span></div>
       <input type="number" class="num" id="rate" min="0" step="0.01" inputmode="decimal">
-      <div class="desc">Default is the small-business rate TFP used in an earlier version of this calculator. SEPTA resets rates every March and September, so enter the rate you want to test.</div>
+      <div class="desc">Default is the small-business rate TFP used in an earlier version of this calculator. SEPTA prices passes at an average fare rate, which currently carries about a 21% discount, so enter the rate after that discount. Rates reset every March and September.</div>
     </div>
     <div class="field">
       <div class="field-header"><label class="label" for="city">City pays</label><span class="value" id="city-val"></span></div>
@@ -112,7 +112,12 @@ tbody tr.total { background: var(--accent-light); font-weight: 600; }
     <div class="field">
       <div class="field-header"><label class="label" for="state">State pays</label><span class="value" id="state-val"></span></div>
       <input type="range" id="state" min="0" max="100" step="1">
-      <div class="desc">City and State shares can't add to more than 100%. The employer pays the rest.</div>
+      <div class="desc">A State share is not part of Key Advantage today. It is here only to compare designs. City, State and worker shares can't add to more than 100%. The employer pays the rest.</div>
+    </div>
+    <div class="field">
+      <div class="field-header"><label class="label" for="emp">Workers pay (co-pay)</label><span class="value" id="emp-val"></span></div>
+      <input type="range" id="emp" min="0" max="100" step="1">
+      <div class="desc">The share of the price workers pay themselves through payroll deduction. Zero means the employer, City and State cover everything.</div>
     </div>
   </div>
 
@@ -162,6 +167,7 @@ tbody tr.total { background: var(--accent-light); font-weight: 600; }
   </div>
   <div class="footnote">
     <p>Nine large partners hold 96% of all members. Most partners are small by this measure, which is why a per-worker subsidy for small employers would reach many employers but few workers.</p>
+    <p>SEPTA prices an employer with fewer than 50 members on the combined usage and payments of all such employers. The 1–19 and 20–49 rows are split here only to show how many partners are tiny, not because SEPTA treats them differently.</p>
     <p>"Small" here means few Key Advantage members, not a small company. SEPTA's list gives members per partner, not employees.</p>
   </div>
 </div>
@@ -169,8 +175,8 @@ tbody tr.total { background: var(--accent-light); font-weight: 600; }
 <div class="section">
   <p><button type="button" class="copy" id="copy">Copy link to this scenario</button> <span class="desc" id="copy-msg" role="status"></span></p>
   <div class="footnote">
-    <p><strong>Cost:</strong> workers × rate × 12 months. The City, State and employer amounts split that total by the shares above.</p>
-    <p><strong>Rates:</strong> SEPTA prices each employer on its own usage and resets prices every March and September. The six-worker minimum and the reset schedule are on <a href="https://www.septa.org/fares/partner-programs/">SEPTA's partner programs page</a>.</p>
+    <p><strong>Cost:</strong> workers × rate × 12 months. The workers, City, State and employer amounts split that total by the shares above.</p>
+    <p><strong>Rates:</strong> SEPTA prices each employer with 50 or more members based on that organization's usage. Employers with fewer than 50 members have their usage and payments aggregated. SEPTA resets prices every March and September. The six-worker minimum and the reset schedule are on <a href="https://www.septa.org/fares/partner-programs/">SEPTA's partner programs page</a>.</p>
     <p><strong>Sources:</strong> SEPTA, "Key Advantage Participation List – September 2026," released October 27, 2026 in response to a Right-to-Know request, summarized in the <a href="https://github.com/transit-forward-philly/data/tree/main/datasets/philadelphia/septa-key-advantage-summary">Transit Forward Philly data repo</a>.</p>
   </div>
 </div>
@@ -183,7 +189,7 @@ tbody tr.total { background: var(--accent-light); font-weight: 600; }
   var clamp = function (v, lo, hi) { return Math.min(hi, Math.max(lo, v)); };
   var usd = function (n) { var r = Math.round(n); if (r === 0) r = 0; return '$' + r.toLocaleString('en-US'); };
   var usd2 = function (n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-  var S = { workers: 10, rate: DEFAULT_RATE, city: 33, st: 33, employers: 42 };
+  var S = { workers: 10, rate: DEFAULT_RATE, city: 33, st: 33, emp: 0, employers: 42 };
 
   var WORKER_CHIPS = [[6, 'Minimum: 6'], [10, 'Avg. of 1–19 cohort: 10'], [33, 'Avg. of 20–49 cohort: 33'], [114, 'Avg. of 50–249 cohort: 114']];
   var EMPLOYER_CHIPS = [[42, '42 · small partners today'], [100, '100'], [250, '250'], [500, '500']];
@@ -197,14 +203,15 @@ tbody tr.total { background: var(--accent-light); font-weight: 600; }
       if ((v = num('r')) !== null) S.rate = clamp(v, 0, 1000);
       if ((v = num('c')) !== null) S.city = clamp(Math.round(v), 0, 100);
       if ((v = num('s')) !== null) S.st = clamp(Math.round(v), 0, 100);
+      if ((v = num('e')) !== null) S.emp = clamp(Math.round(v), 0, 100);
       if ((v = num('n')) !== null) S.employers = clamp(Math.round(v), 0, 5000);
     } catch (e) {}
-    S.st = Math.min(S.st, 100 - S.city);
+    S.city = Math.min(S.city, 100 - S.emp); S.st = Math.min(S.st, 100 - S.emp - S.city);
   }
 
   function save() {
     try {
-      var q = '?w=' + S.workers + '&r=' + S.rate + '&c=' + S.city + '&s=' + S.st + '&n=' + S.employers;
+      var q = '?w=' + S.workers + '&r=' + S.rate + '&c=' + S.city + '&s=' + S.st + '&e=' + S.emp + '&n=' + S.employers;
       history.replaceState(null, '', q);
     } catch (e) {}
   }
@@ -244,8 +251,8 @@ tbody tr.total { background: var(--accent-light); font-weight: 600; }
 
   function update() {
     var total = S.workers * S.rate * 12;
-    var empPct = 100 - S.city - S.st;
-    var cityAmt = total * S.city / 100, stAmt = total * S.st / 100, empAmt = total * empPct / 100;
+    var empPct = 100 - S.city - S.st - S.emp;
+    var wkrAmt = total * S.emp / 100, cityAmt = total * S.city / 100, stAmt = total * S.st / 100, empAmt = total * empPct / 100;
     var perWorkerMonth = S.rate;
 
     $('workers').value = S.workers; $('workers-range').value = Math.min(S.workers, 250);
@@ -253,6 +260,7 @@ tbody tr.total { background: var(--accent-light); font-weight: 600; }
     $('rate').value = S.rate; $('rate-val').textContent = usd2(S.rate) + ' / month';
     $('city').value = S.city; $('city-val').textContent = S.city + '%';
     $('state').value = S.st; $('state-val').textContent = S.st + '%';
+    $('emp').value = S.emp; $('emp-val').textContent = S.emp + '%';
     $('employers').value = S.employers; $('employers-range').value = Math.min(S.employers, 500);
     $('employers-val').textContent = S.employers.toLocaleString('en-US') + ' employers';
     chips('worker-chips', WORKER_CHIPS, S.workers, function (v) { S.workers = v; update(); });
@@ -260,11 +268,13 @@ tbody tr.total { background: var(--accent-light); font-weight: 600; }
 
     $('tiles').innerHTML =
       tile('Total per year', usd(total), usd2(perWorkerMonth) + ' per worker per month', true) +
+      tile('Workers pay', usd(wkrAmt), S.emp + '% of the total') +
       tile('Employer pays', usd(empAmt), empPct + '% of the total') +
       tile('City pays', usd(cityAmt), S.city + '% of the total') +
       tile('State pays', usd(stAmt), S.st + '% of the total');
 
     var parts = [
+      { name: 'Workers', cls: 's4', pct: S.emp, amt: wkrAmt },
       { name: 'Employer', cls: 's1', pct: empPct, amt: empAmt },
       { name: 'City', cls: 's2', pct: S.city, amt: cityAmt },
       { name: 'State', cls: 's3', pct: S.st, amt: stAmt }
@@ -278,8 +288,8 @@ tbody tr.total { background: var(--accent-light); font-weight: 600; }
       return '<span><i class="sw ' + p.cls + '"></i>' + p.name + ' · ' + usd(p.amt) + ' a year</span>';
     }).join('');
     var r2 = function (x) { return Math.round(x * 100) / 100; };
-    var cityPW = r2(perWorkerMonth * S.city / 100), stPW = r2(perWorkerMonth * S.st / 100);
-    var pw = [r2(perWorkerMonth - cityPW - stPW), cityPW, stPW]; /* employer is the remainder so the column sums to the rate */
+    var cityPW = r2(perWorkerMonth * S.city / 100), stPW = r2(perWorkerMonth * S.st / 100), wkPW = r2(perWorkerMonth * S.emp / 100);
+    var pw = [wkPW, r2(perWorkerMonth - cityPW - stPW - wkPW), cityPW, stPW]; /* employer is the remainder so the column sums to the rate */
     $('who-body').innerHTML = parts.map(function (p, i) {
       return '<tr><td>' + p.name + '</td><td>' + p.pct + '%</td><td>' + usd(p.amt) + '</td><td>' + usd2(pw[i]) + '</td></tr>';
     }).join('') + '<tr class="total"><td>Total</td><td>100%</td><td>' + usd(total) + '</td><td>' + usd2(perWorkerMonth) + '</td></tr>';
@@ -291,7 +301,7 @@ tbody tr.total { background: var(--accent-light); font-weight: 600; }
       tile('Public cost per year', usd(n * publicAmt), 'City + State') +
       tile('Employers pay', usd(n * empAmt), 'per year, combined');
 
-    $('sr-total').textContent = 'Total ' + usd(total) + ' per year. Employer ' + usd(empAmt) + ', City ' + usd(cityAmt) + ', State ' + usd(stAmt) + '.';
+    $('sr-total').textContent = 'Total ' + usd(total) + ' per year. Workers ' + usd(wkrAmt) + ', Employer ' + usd(empAmt) + ', City ' + usd(cityAmt) + ', State ' + usd(stAmt) + '.';
     fitLabels(); save();
   }
 
@@ -299,8 +309,9 @@ tbody tr.total { background: var(--accent-light); font-weight: 600; }
   $('workers').addEventListener('change', function () { var v = Math.round(Number(this.value)); S.workers = isFinite(v) ? clamp(v, MIN_WORKERS, 100000) : MIN_WORKERS; update(); });
   $('workers-range').addEventListener('input', function () { S.workers = Number(this.value); update(); });
   $('rate').addEventListener('change', function () { var v = Number(this.value); S.rate = isFinite(v) && this.value !== '' ? clamp(v, 0, 1000) : DEFAULT_RATE; update(); });
-  $('city').addEventListener('input', function () { S.city = Number(this.value); S.st = Math.min(S.st, 100 - S.city); update(); });
-  $('state').addEventListener('input', function () { S.st = Number(this.value); S.city = Math.min(S.city, 100 - S.st); update(); });
+  $('city').addEventListener('input', function () { S.city = Number(this.value); S.emp = Math.min(S.emp, 100 - S.city); S.st = Math.min(S.st, 100 - S.emp - S.city); update(); });
+  $('state').addEventListener('input', function () { S.st = Number(this.value); S.emp = Math.min(S.emp, 100 - S.st); S.city = Math.min(S.city, 100 - S.emp - S.st); update(); });
+  $('emp').addEventListener('input', function () { S.emp = Number(this.value); S.city = Math.min(S.city, 100 - S.emp); S.st = Math.min(S.st, 100 - S.emp - S.city); update(); });
   $('employers').addEventListener('change', function () { var v = Math.round(Number(this.value)); S.employers = isFinite(v) ? clamp(v, 0, 5000) : 0; update(); });
   $('employers-range').addEventListener('input', function () { S.employers = Number(this.value); update(); });
   $('copy').addEventListener('click', function () {
