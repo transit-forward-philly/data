@@ -35,6 +35,14 @@ which describes the method in full:
 Over the year: 4,311,657 trips scheduled, 122,205 canceled (2.8%), 22,803
 cancellations reversed. Leaving out the storm days below, 2.4%.
 
+**By district.** [`by_district.py`](../../../pipelines/septa_canceled_trips/by_district.py)
+adds `route_day.csv` up by district. A bus route counts in every district its
+line touches ([SEPTA bus routes](../septa-bus-routes/)); a trolley route counts
+where it has a stop
+([trolley stops by district](../septa-accelerate-station-service/)). All of a
+route's trips count in each of its districts. Since 2026-08-23, Council
+districts run from 2.9% canceled (District 7) to 3.9% (District 3).
+
 ## Files
 
 | File | Rows | Description |
@@ -42,10 +50,12 @@ cancellations reversed. Leaving out the storm days below, 2.4%.
 | `route_day.csv` | 97,502 | Route × direction × day |
 | `route_month.csv` | 1,936 | Route × month |
 | `coverage_by_day.csv` | 345 | Network totals and archive coverage each day |
+| `district_month.csv` | 1,080 | PA House, PA Senate and Philadelphia Council district × month |
+| `district_summary.csv` | 90 | One row per district since the New Bus Network began (2026-08-23), with its three worst routes |
 
 ## Columns
 
-`route` and `direction_id` are text (routes include `47M`, `T1`, `L1 OWL`).
+`route`, `direction_id` and `district` are text (routes include `47M`, `T1`, `L1 OWL`).
 In DuckDB use `read_csv(..., types = {'route': 'VARCHAR'})`, in pandas
 `dtype={"route": str}`.
 
@@ -57,6 +67,11 @@ In DuckDB use `read_csv(..., types = {'route': 'VARCHAR'})`, in pandas
 | `mode` | text | | `bus`, `trolley`, `trackless_trolley` or `metro`, from GTFS `route_type` |
 | `route` | text | | Route as published in GTFS (`route_short_name`), upper-cased |
 | `direction_id` | text | | GTFS direction, `0` or `1` |
+| `chamber` | text | | `house`, `senate` or `council` |
+| `district` | text | | District number |
+| `routes` | integer | routes | Routes through the district with scheduled trips in the period |
+| `first_day`, `last_day` | date | | Period `district_summary.csv` covers: 2026-08-23 to the latest day in the data |
+| `worst_routes` | text | | Up to three routes through the district with the highest share canceled in the period, among routes with at least 500 scheduled trips |
 | `days` | integer | days | Days the route had scheduled trips that month |
 | `trips_scheduled` | integer | trips | Trips on the published schedule |
 | `trips_in_feed` | integer | trips | Scheduled trips the feed listed at least once |
@@ -87,6 +102,22 @@ In DuckDB use `read_csv(..., types = {'route': 'VARCHAR'})`, in pandas
   2026-02-27, 05-29, 09-11 and 10-21 (`full_coverage` is `false`). Trips due
   during a gap are often never seen, so those days undercount cancellations;
   on 10/21 only 65% of trips are in the feed. Leave them out when comparing.
+  All four were on SEPTA's side and can't be filled in: the feed was up but
+  empty on 2/27, 5/29 and 9/11, and down from the afternoon of 10/21 to the
+  next morning (checked against the archive's raw files,
+  [gtfs-realtime-archiver #77](https://github.com/JarvusInnovations/gtfs-realtime-archiver/issues/77)).
+- **District numbers are for the routes, not the district.** A route that
+  clips a district counts in full, and districts that share a route share its
+  trips, so don't add districts together or read a number as service inside
+  the district's lines.
+- **Districts use today's routes.** Routes are placed where they run in the
+  current schedule. Many changed on 2026-08-23, so in `district_month.csv`
+  the months before September are approximate. Routes with no districts are
+  left out, 3% of scheduled trips over the year: the M1, the routes that ended
+  in August (35, 47M, 62, 78, 80, 89, 106) and the buses that stood in for
+  trains and trolleys (M1 Bus, T5 Bus, T Bus, D1 Bus, D2 Bus and others), so
+  districts on those lines miss the trips run as substitute buses. A route
+  that leaves the schedule later will drop out of every month here.
 - The archive is run by Jarvus. Issue #49's collector would give TFP its own
   copy.
 
